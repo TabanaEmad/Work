@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1512">
-<title>عماد تبانه — منيو وطلبات مطاعم، متجر، سيستم محل</title>
+<title>Emad Tabana — منيو وطلبات مطاعم، متجر، سيستم محل</title>
 <meta name="description" content="أربع أنظمة شغّالة على النت: منيو وطلبات مطعم، متجر ورشة، سيستم محل. افتح الديمو الحي من تليفونك.">
-<meta property="og:title" content="عماد تبانه — أنظمة بتشتغل من الموبايل">
+<meta property="og:title" content="Emad Tabana — أنظمة بتشتغل من الموبايل">
 <meta property="og:description" content="منيو وطلبات مطعم، متجر ورشة، سيستم محل. أربعة أنظمة شغّالة تقدر تفتحها دلوقتي.">
 <style>
 :root{
@@ -252,6 +252,45 @@ details p{margin-top:10px;color:#3c4a43;font-size:16px}
 .final .note{margin-top:18px;font-size:13.5px;color:#8fb3a3}
 footer{padding:30px 0 46px;color:var(--muted);font-size:14.5px;text-align:center;background:var(--cream)}
 
+/* ---------- service cards (same card language, typographic scene) ---------- */
+.svc-art{
+  width:min(78%,300px);border-radius:20px;padding:18px 16px;display:grid;gap:12px;
+  background:linear-gradient(180deg,rgba(127,240,184,.15),rgba(255,255,255,.02)),#0b1712;
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 28px 46px -20px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.06);
+  transform:perspective(900px) rotateX(7deg) scale(.985);
+  transition:transform .55s cubic-bezier(.2,.8,.2,1);
+}
+.scene-card:hover .svc-art{transform:perspective(900px) rotateX(0deg) translateY(-8px) scale(1.03)}
+.svc-art .svc-k{font-size:12.5px;font-weight:800;color:var(--mint);letter-spacing:.3px}
+.svc-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.svc-strip i{display:block;height:38px;border-radius:8px;background:rgba(255,255,255,.12)}
+.svc-strip i:nth-child(2){background:rgba(127,240,184,.38)}
+.svc-strip i:nth-child(4){background:rgba(127,240,184,.22)}
+.svc-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.svc-cal i{display:block;height:16px;border-radius:4px;background:rgba(255,255,255,.1)}
+.svc-cal i.on{background:rgba(127,240,184,.55)}
+.svc-line{height:8px;border-radius:6px;background:rgba(255,255,255,.14)}
+.svc-line.w1{width:84%}
+.svc-line.w2{width:58%}
+.svc-pill{justify-self:start;font-size:12px;font-weight:800;color:#06231a;background:var(--mint);border-radius:999px;padding:6px 11px}
+.more-h{margin:42px 0 0;color:#fff;font-size:23px;font-weight:800}
+
+/* ---------- IoT band ---------- */
+.iot-band{background:linear-gradient(180deg,#0b1512,#0d1a15);color:#eef6f1;border-top:1px solid rgba(255,255,255,.08)}
+.iot-band h2{color:#fff}
+.iot-band .lead{color:#a9c4b7}
+.iot-band .eyebrow{background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.18);color:#eaf5ee}
+.iot-band .tile{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border-color:rgba(255,255,255,.11)}
+.iot-band .tile:hover{border-color:rgba(127,240,184,.4);box-shadow:0 18px 30px -22px rgba(0,0,0,.9)}
+.iot-band .tile b{color:#fff}
+.iot-band .tile span{color:#b3cbbf}
+.iot-facts{display:grid;gap:12px;margin-top:16px}
+.iot-fact{border:1px solid rgba(255,255,255,.11);border-radius:16px;padding:16px 18px;background:rgba(127,240,184,.07)}
+.iot-fact b{display:block;color:var(--mint);font-size:19px}
+.iot-fact span{color:#b3cbbf;font-size:15px}
+@media (min-width:760px){.iot-facts{grid-template-columns:1fr 1fr}}
+
 /* ---------- reveal ---------- */
 .reveal{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
 .reveal.in{opacity:1;transform:none}
@@ -288,7 +327,7 @@ footer{padding:30px 0 46px;color:var(--muted);font-size:14.5px;text-align:center
   <div class="orb orb-b"></div>
   <div class="wrap">
     <div class="topbar">
-      <div class="brand"><span class="mark">ع</span> عماد تبانه</div>
+      <div class="brand"><span class="mark">E</span> Emad Tabana</div>
       <span class="live"><i></i> أربعة أنظمة شغّالة دلوقتي</span>
     </div>
 
@@ -418,6 +457,86 @@ footer{padding:30px 0 46px;color:var(--muted);font-size:14.5px;text-align:center
         </div>
       </article>
 
+    </div>
+
+    <h3 class="more-h">وخدمات بتتسلّم بنفس الطريقة</h3>
+
+    <div class="work">
+
+      <article class="scene-card reveal">
+        <div class="frame">
+          <span class="chip-num">مشهد ٠٥</span>
+          <div class="svc-art">
+            <div class="svc-k">إنتاج فيديو</div>
+            <div class="svc-strip"><i></i><i></i><i></i><i></i></div>
+            <div class="svc-line w1"></div>
+            <div class="svc-line w2"></div>
+            <div class="svc-pill">تصدير جاهز للنشر</div>
+          </div>
+          <span class="chip-live"><i></i> قناتين شغّالين على يوتيوب</span>
+        </div>
+        <div class="body">
+          <span class="tag">خدمة · فيديو</span>
+          <h3>إنتاج فيديو — من السكربت للتصدير</h3>
+          <p class="desc">فيديو من أوله لآخره: سكربت وأرقام، وصوت، وصورة، ومونتاج، وتصدير جاهز للنشر. عندي قناتين شغّالين على يوتيوب كدليل على الشغل، فالفيديو بيطلع بالشكل اللي ينفع يترفع على طول.</p>
+          <ul class="feat">
+            <li>سكربت وترتيب أفكار قبل التصوير</li>
+            <li>أرقام وبيانات بتتحوّل لمشاهد مفهومة</li>
+            <li>صوت وصورة ومونتاج</li>
+            <li>تصدير جاهز للنشر على يوتيوب أو ريلز</li>
+          </ul>
+          <div class="link">
+            <a class="link-soft" href="https://wa.me/201093960624">اطلب فيديو ←</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="scene-card reveal">
+        <div class="frame">
+          <span class="chip-num">مشهد ٠٦</span>
+          <div class="svc-art">
+            <div class="svc-k">خطة نشر الشهر</div>
+            <div class="svc-cal"><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i></div>
+            <div class="svc-line w1"></div>
+            <div class="svc-line w2"></div>
+            <div class="svc-pill">جدول محتوى جاهز</div>
+          </div>
+          <span class="chip-live"><i></i> متابعة شهرية</span>
+        </div>
+        <div class="body">
+          <span class="tag">خدمة · سوشيال ميديا</span>
+          <h3>إدارة صفحات — تخطيط ونشر ومتابعة</h3>
+          <p class="desc">الصفحة محتاجة حد يخطّط وينشر ويرد. تخطيط نشر، وكابشن بلغة العميل، وجدول محتوى واضح، ومتابعة للتعليقات والرسائل.</p>
+          <ul class="feat">
+            <li>خطة نشر وجدول محتوى شهري</li>
+            <li>كتابة كابشن بلغة الصفحة والعميل</li>
+            <li>متابعة التعليقات والرسائل</li>
+            <li>مراجعة الأرقام كل شهر</li>
+          </ul>
+          <div class="link">
+            <a class="link-soft" href="https://wa.me/201093960624">اطلب خطة شهر ←</a>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section class="iot-band">
+  <div class="wrap">
+    <div class="eyebrow">تخصص · إنترنت الأشياء</div>
+    <h2>إنترنت الأشياء — من الحساس للوحة المتابعة</h2>
+    <p class="lead">درّست إنترنت الأشياء للطلاب ٣ سنين، وأنفّذ مشاريع: حساسات ومتحكمات مربوطة بالإنترنت، ولوحة متابعة بتعرض اللي بيحصل في وقته.</p>
+    <div class="grid2">
+      <div class="tile reveal"><b>حساسات</b><span>قراءة الحرارة والرطوبة والحركة والمستوى، وتحويلها لإشارة المتحكم يفهمها.</span></div>
+      <div class="tile reveal"><b>متحكمات</b><span>كود المتحكم بيقرأ الحساس، ويقرر، وينفّذ الأمر على الجهاز.</span></div>
+      <div class="tile reveal"><b>ربط بالإنترنت</b><span>القراءات تطلع على سيرفر أو تطبيق، والأمر يتنفّذ من بعيد.</span></div>
+      <div class="tile reveal"><b>لوحات متابعة</b><span>شاشة بتعرض القراءات والتنبيهات في وقتها، بدل المتابعة اليدوية.</span></div>
+    </div>
+    <div class="iot-facts">
+      <div class="iot-fact"><b>٣ سنين</b><span>تدريس إنترنت الأشياء للطلاب</span></div>
+      <div class="iot-fact"><b>تنفيذ</b><span>مشاريع من الحساس للوحة المتابعة</span></div>
     </div>
   </div>
 </section>
@@ -550,7 +669,7 @@ footer{padding:30px 0 46px;color:var(--muted);font-size:14.5px;text-align:center
 
 <footer>
   <div class="wrap">
-    عماد تبانه · شبين الكوم، المنوفية · واتساب <bdi dir="ltr">0109 396 0624</bdi>
+    Emad Tabana · شبين الكوم، المنوفية · واتساب <bdi dir="ltr">0109 396 0624</bdi>
   </div>
 </footer>
 
