@@ -285,11 +285,9 @@ footer{padding:30px 0 46px;color:var(--muted);font-size:14.5px;text-align:center
 .iot-band .tile:hover{border-color:rgba(127,240,184,.4);box-shadow:0 18px 30px -22px rgba(0,0,0,.9)}
 .iot-band .tile b{color:#fff}
 .iot-band .tile span{color:#b3cbbf}
-.iot-facts{display:grid;gap:12px;margin-top:16px}
-.iot-fact{border:1px solid rgba(255,255,255,.11);border-radius:16px;padding:16px 18px;background:rgba(127,240,184,.07)}
-.iot-fact b{display:block;color:var(--mint);font-size:19px}
-.iot-fact span{color:#b3cbbf;font-size:15px}
-@media (min-width:760px){.iot-facts{grid-template-columns:1fr 1fr}}
+.iot-sub{margin:32px 0 0;color:#fff;font-size:20px;font-weight:800}
+.iot-projects{display:grid;gap:12px;margin-top:14px}
+@media (min-width:760px){.iot-projects{grid-template-columns:1fr 1fr}}
 
 /* ---------- reveal ---------- */
 .reveal{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
@@ -507,16 +505,21 @@ footer{padding:30px 0 46px;color:var(--muted);font-size:14.5px;text-align:center
   <div class="wrap">
     <div class="eyebrow">تخصص · إنترنت الأشياء</div>
     <h2>إنترنت الأشياء — من الحساس للوحة المتابعة</h2>
-    <p class="lead">درّست إنترنت الأشياء للطلاب ٣ سنين، وأنفّذ مشاريع: حساسات ومتحكمات مربوطة بالإنترنت، ولوحة متابعة بتعرض اللي بيحصل في وقته.</p>
+    <p class="lead">حساسات ومتحكمات مربوطة بالإنترنت، ولوحة متابعة بتعرض اللي بيحصل في وقته — من قراءة الحساس لحد الشاشة اللي بتتابع منها.</p>
     <div class="grid2">
       <div class="tile reveal"><b>حساسات</b><span>قراءة الحرارة والرطوبة والحركة والمستوى، وتحويلها لإشارة المتحكم يفهمها.</span></div>
       <div class="tile reveal"><b>متحكمات</b><span>كود المتحكم بيقرأ الحساس، ويقرر، وينفّذ الأمر على الجهاز.</span></div>
       <div class="tile reveal"><b>ربط بالإنترنت</b><span>القراءات تطلع على سيرفر أو تطبيق، والأمر يتنفّذ من بعيد.</span></div>
       <div class="tile reveal"><b>لوحات متابعة</b><span>شاشة بتعرض القراءات والتنبيهات في وقتها، بدل المتابعة اليدوية.</span></div>
     </div>
-    <div class="iot-facts">
-      <div class="iot-fact"><b>٣ سنين</b><span>تدريس إنترنت الأشياء للطلاب</span></div>
-      <div class="iot-fact"><b>تنفيذ</b><span>مشاريع من الحساس للوحة المتابعة</span></div>
+    <h3 class="iot-sub">من المشاريع اللي بيشتغل عليها</h3>
+    <div class="iot-projects">
+      <div class="tile reveal"><b>بيت ذكي</b><span>تحكم في الإضاءة والتكييف والستائر من الموبايل.</span></div>
+      <div class="tile reveal"><b>ري أوتوماتيكي</b><span>حساس رطوبة التربة يفتح المية لوحده لما تنقص.</span></div>
+      <div class="tile reveal"><b>متابعة استهلاك</b><span>الكهرباء والمية لحظة بلحظة على لوحة واحدة.</span></div>
+      <div class="tile reveal"><b>إنذار حرارة أو دخان</b><span>إشعار على الموبايل أول ما القراءة تخرج عن الطبيعي.</span></div>
+      <div class="tile reveal"><b>بوابة أو قفل</b><span>بيفتح بكارت أو من الموبايل، وبتعرف مين دخل وإمتى.</span></div>
+      <div class="tile reveal"><b>تتبع عربية أو أسطول صغير</b><span>الموقع على الخريطة في وقته، مش مكالمة كل نص ساعة.</span></div>
     </div>
   </div>
 </section>
