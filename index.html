@@ -287,6 +287,9 @@ footer{padding:30px 0 46px;color:var(--muted);font-size:14.5px;text-align:center
 .iot-band .tile span{color:#b3cbbf}
 .iot-sub{margin:32px 0 0;color:#fff;font-size:20px;font-weight:800}
 .iot-projects{display:grid;gap:12px;margin-top:14px}
+.iot-demo{display:inline-flex;align-items:center;gap:6px;margin-top:11px;font-size:12.5px;font-weight:800;color:#06231a;background:var(--mint);border-radius:999px;padding:7px 13px;text-decoration:none;transition:filter .2s,transform .2s}
+.iot-demo:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.iot-sim{display:block;margin:9px 0 0;font-size:11.5px;line-height:1.55;color:#93ada1}
 @media (min-width:760px){.iot-projects{grid-template-columns:1fr 1fr}}
 
 /* ---------- reveal ---------- */
@@ -514,10 +517,10 @@ footer{padding:30px 0 46px;color:var(--muted);font-size:14.5px;text-align:center
     </div>
     <h3 class="iot-sub">من المشاريع اللي بيشتغل عليها</h3>
     <div class="iot-projects">
-      <div class="tile reveal"><b>بيت ذكي</b><span>تحكم في الإضاءة والتكييف والستائر من الموبايل.</span></div>
-      <div class="tile reveal"><b>ري أوتوماتيكي</b><span>حساس رطوبة التربة يفتح المية لوحده لما تنقص.</span></div>
+      <div class="tile reveal"><b>بيت ذكي</b><span>تحكم في الإضاءة والتكييف والستائر من الموبايل.</span><a class="iot-demo" href="https://tabanaemad.github.io/Work/demo/iot/smart-home/" target="_blank" rel="noopener">افتح الديمو ←</a><p class="iot-sim">محاكاة: مفيش جهاز متوصل، والأرقام بتتغير لما تجرّب.</p></div>
+      <div class="tile reveal"><b>ري أوتوماتيكي</b><span>حساس رطوبة التربة يفتح المية لوحده لما تنقص.</span><a class="iot-demo" href="https://tabanaemad.github.io/Work/demo/iot/irrigation/" target="_blank" rel="noopener">افتح الديمو ←</a><p class="iot-sim">محاكاة: مفيش جهاز متوصل، والأرقام بتتغير لما تجرّب.</p></div>
       <div class="tile reveal"><b>متابعة استهلاك</b><span>الكهرباء والمية لحظة بلحظة على لوحة واحدة.</span></div>
-      <div class="tile reveal"><b>إنذار حرارة أو دخان</b><span>إشعار على الموبايل أول ما القراءة تخرج عن الطبيعي.</span></div>
+      <div class="tile reveal"><b>إنذار حرارة أو دخان</b><span>إشعار على الموبايل أول ما القراءة تخرج عن الطبيعي.</span><a class="iot-demo" href="https://tabanaemad.github.io/Work/demo/iot/alarm/" target="_blank" rel="noopener">افتح الديمو ←</a><p class="iot-sim">محاكاة: مفيش جهاز متوصل، والأرقام بتتغير لما تجرّب.</p></div>
       <div class="tile reveal"><b>بوابة أو قفل</b><span>بيفتح بكارت أو من الموبايل، وبتعرف مين دخل وإمتى.</span></div>
       <div class="tile reveal"><b>تتبع عربية أو أسطول صغير</b><span>الموقع على الخريطة في وقته، مش مكالمة كل نص ساعة.</span></div>
     </div>
