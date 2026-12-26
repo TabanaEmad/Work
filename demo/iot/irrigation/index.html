@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ري أوتوماتيكي — لوحة التحكم</title>
+<style>
+  :root{
+    --bg:#07120c; --card:#0f1d16; --card2:#132a1f; --line:#204033;
+    --txt:#e9f6ee; --muted:#8fb3a0; --accent:#4ade80; --accent-dim:#14532d;
+    --warn:#f59e0b; --danger:#ef4444; --blue:#38bdf8;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 420px at 100% -8%, #10331f 0%, transparent 60%),
+      radial-gradient(700px 380px at 0% 0%, #0b2a1c 0%, transparent 55%),
+      var(--bg);
+    color:var(--txt);
+    font-family:'Noto Sans Arabic','Segoe UI',Tahoma,system-ui,sans-serif;
+    font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+    padding:16px 14px 40px;
+  }
+  .wrap{max-width:880px;margin:0 auto}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}
+  h1{font-family:'Noto Kufi Arabic','Noto Sans Arabic',Tahoma,sans-serif;font-size:20px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:12.5px;margin:0}
+  .pill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#0c2b1c;color:#86efac;
+    border:1px solid #1c5c3a;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:600}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 7px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
+    border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:0 8px 24px -18px #000}
+  .card h2{font-family:'Noto Kufi Arabic','Noto Sans Arabic',Tahoma,sans-serif;font-size:13px;
+    font-weight:600;color:#b7d9c6;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .card h2 .tag{font-family:'Noto Sans Arabic',Tahoma,sans-serif;font-size:10.5px;color:var(--muted);font-weight:400}
+  .hero{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:center}
+  .gauge{position:relative;width:132px;height:132px}
+  .gauge svg{width:132px;height:132px;transform:rotate(-90deg)}
+  .gauge .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gauge .mid b{font-size:26px;font-variant-numeric:tabular-nums;line-height:1}
+  .gauge .mid span{font-size:10.5px;color:var(--muted);margin-top:3px}
+  .heroinfo .big{font-size:15px;font-weight:700;margin-bottom:2px}
+  .heroinfo p{margin:0;color:var(--muted);font-size:11.5px;line-height:1.7}
+  .pumpstate{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border-radius:999px;
+    font-size:11.5px;font-weight:600;background:#0c2b1c;color:#86efac;border:1px solid #1c5c3a}
+  .pumpstate.on{background:#3f1d0c;color:#fdba74;border-color:#7c2d12}
+  .sensors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .stat{background:#0a1a12;border:1px solid var(--line);border-radius:12px;padding:9px;text-align:center}
+  .stat .lbl{font-size:10.5px;color:var(--muted);display:block}
+  .stat .val{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+  .stat .unit{font-size:10.5px;color:var(--muted)}
+  .chartbox{position:relative;height:150px;margin-top:4px}
+  canvas{width:100%;height:100%;display:block}
+  .legend{display:flex;gap:12px;font-size:10.5px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:9px;height:3px;border-radius:2px;margin-inline-end:4px;vertical-align:middle}
+  .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  button{font-family:inherit;font-size:13px;font-weight:600;color:var(--txt);background:#132a1f;
+    border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer;transition:.15s}
+  button:hover{border-color:#2f6b4c;background:#173526}
+  button:active{transform:scale(.985)}
+  button.primary{background:var(--accent);color:#052e16;border-color:var(--accent)}
+  button.primary:hover{filter:brightness(1.06)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .thr{display:grid;gap:12px;margin-top:4px}
+  .thr .row{display:grid;grid-template-columns:1fr 56px;gap:10px;align-items:center}
+  .thr label{font-size:12px;color:#c8e5d5}
+  .thr .num{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;text-align:center;
+    background:#0a1a12;border:1px solid var(--line);border-radius:9px;padding:4px 0}
+  input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:99px;background:#234534;outline:0}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+    background:var(--accent);border:3px solid #07120c;box-shadow:0 0 0 1px var(--accent);cursor:pointer}
+  .manual{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+  label.fl{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+  select,input[type=number],input[type=text]{width:100%;font-family:inherit;font-size:13px;color:var(--txt);
+    background:#0a1a12;border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+  input:focus,select:focus{outline:0;border-color:var(--accent)}
+  .log{max-height:180px;overflow:auto;font-size:12px}
+  .log ul{list-style:none;margin:0;padding:0}
+  .log li{display:flex;gap:8px;padding:7px 0;border-bottom:1px dashed #1a3527;align-items:baseline}
+  .log li:last-child{border-bottom:0}
+  .log time{color:var(--muted);font-variant-numeric:tabular-nums;font-size:11px;flex:0 0 auto}
+  .log .txt{flex:1}
+  .log .ic{flex:0 0 auto;font-size:12px}
+  .hint{font-size:11px;color:var(--muted);margin:8px 0 0;line-height:1.7}
+  .status{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin-top:8px}
+  .status .dot{animation:none;background:var(--muted)}
+  .status.ok .dot{background:var(--accent)}
+  .status.err .dot{background:var(--danger)}
+  code{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;background:#0a1a12;padding:1px 5px;border-radius:5px;color:#86efac;unicode-bidi:isolate;direction:ltr}
+  footer{text-align:center;color:#4f7a63;font-size:10.5px;margin-top:18px}
+  @media (max-width:400px){
+    body{padding:12px 10px 34px;font-size:14.5px}
+    h1{font-size:18px}
+    .hero{grid-template-columns:118px 1fr}
+    .gauge,.gauge svg{width:118px;height:118px}
+    .gauge .mid b{font-size:23px}
+    .stat .val{font-size:17px}
+    .card{padding:12px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1>ري أوتوماتيكي</h1>
+      <p class="sub">حساس رطوبة تربة + مضخة · ESP32</p>
+    </div>
+    <span class="pill"><span class="dot"></span>محاكاة حيّة</span>
+  </header>
+
+  <!-- الحالة -->
+  <section class="card">
+    <h2>حالة التربة <span class="tag" id="lastRead">—</span></h2>
+    <div class="hero">
+      <div class="gauge">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#1b3a2a" stroke-width="11"/>
+          <circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="url(#grad)" stroke-width="11"
+                  stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+          <defs>
+            <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#a3e635"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="mid"><b id="soilPct">—</b><span>رطوبة التربة</span></div>
+      </div>
+      <div class="heroinfo">
+        <div class="big" id="pumpText">المضخة مقفولة</div>
+        <p id="pumpWhy">التربة فوق حد الري — مفيش سقي دلوقتي.</p>
+        <span class="pumpstate" id="pumpBadge">● جاهزة</span>
+      </div>
+    </div>
+    <div class="sensors">
+      <div class="stat"><span class="lbl">حرارة الجو</span><span class="val" id="tempVal">—</span><span class="unit">°م</span></div>
+      <div class="stat"><span class="lbl">رطوبة الجو</span><span class="val" id="humVal">—</span><span class="unit">%</span></div>
+      <div class="stat"><span class="lbl">الخزان</span><span class="val" id="waterVal">—</span><span class="unit" id="waterUnit">مليان</span></div>
+    </div>
+  </section>
+
+  <!-- الرسم -->
+  <section class="card">
+    <h2>رطوبة التربة — آخر ٦ دقايق <span class="tag">حد الفتح <span id="thOnTag">35</span>٪</span></h2>
+    <div class="chartbox"><canvas id="chart"></canvas></div>
+    <div class="legend">
+      <span><i style="background:#4ade80"></i>رطوبة التربة</span>
+      <span><i style="background:#f59e0b"></i>حد فتح المضخة</span>
+      <span><i style="background:#38bdf8"></i>حد غلق المضخة</span>
+    </div>
+  </section>
+
+  <!-- التحكم -->
+  <section class="card">
+    <h2>التحكم <span class="tag">أوامر فورية</span></h2>
+    <div class="btnrow">
+      <button class="primary" id="waterBtn">اسقي دلوقتي</button>
+      <button id="stopBtn">إيقاف فوري</button>
+    </div>
+    <p class="hint" id="waterHint">أمر يدوي بيشتغل ٣٠ ثانية، وبيتقفل تلقائيًا — حتى لو الحساس بيقول التربة مبلولة.</p>
+  </section>
+
+  <!-- الحدود -->
+  <section class="card">
+    <h2>حدود التشغيل <span class="tag">Hysteresis</span></h2>
+    <div class="thr">
+      <div class="row">
+        <div>
+          <label for="thOn">افتح المضخة لما الرطوبة تقل عن</label>
+          <input type="range" id="thOn" min="10" max="60" step="1" value="35">
+        </div>
+        <div class="num" id="thOnVal">35٪</div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="thOff">اقفل المضخة لما توصل</label>
+          <input type="range" id="thOff" min="40" max="90" step="1" value="55">
+        </div>
+        <div class="num" id="thOffVal">55٪</div>
+      </div>
+    </div>
+    <p class="hint">الفرق بين الحدين مقصود: لو الفتح والغلق على نفس الرقم، المضخة هتفضل تفتح وتقفل كل ثانية.</p>
+  </section>
+
+  <!-- إدخال قراءة -->
+  <section class="card">
+    <h2>إدخال قراءة يدوية <span class="tag">تحاكي حساس تاني</span></h2>
+    <div class="manual">
+      <div>
+        <label class="fl" for="mType">القراءة</label>
+        <select id="mType">
+          <option value="soil">رطوبة التربة (%)</option>
+          <option value="temp">حرارة الجو (°م)</option>
+        </select>
+      </div>
+      <div>
+        <label class="fl" for="mVal">القيمة</label>
+        <input type="number" id="mVal" step="0.1" placeholder="مثال: 28">
+      </div>
+      <button id="manualBtn">تسجيل</button>
+    </div>
+    <p class="hint">جرّب تدخل ٢٠٪ في رطوبة التربة وشوف المضخة بتفتح لوحدها وإشعار "بدأ الري" بيظهر تحت.</p>
+  </section>
+
+  <!-- الإشعارات -->
+  <section class="card">
+    <h2>إشعارات الموبايل <span class="tag" id="logCount">٠</span></h2>
+    <div class="log"><ul id="logList"></ul></div>
+  </section>
+
+  <!-- الربط -->
+  <section class="card">
+    <h2>الربط بالهاردوير <span class="tag">MQTT / HTTP</span></h2>
+    <div>
+      <label class="fl" for="mode">وضع التشغيل</label>
+      <select id="mode">
+        <option value="sim">محاكاة (بدون هاردوير)</option>
+        <option value="http">HTTP — ESP32 على نفس الشبكة</option>
+      </select>
+    </div>
+    <div style="margin-top:8px">
+      <label class="fl" for="httpBase">عنوان اللوحة</label>
+      <input type="text" id="httpBase" value="http://192.168.1.51" spellcheck="false">
+    </div>
+    <div class="status" id="linkStatus"><span class="dot"></span><span id="linkText">بيانات محاكاة — مفيش أي اتصال خارجي</span></div>
+    <p class="hint">
+      نقطة الربط في الكود:<br>
+      <code>readState()</code> بتقرأ <code>GET /api/state</code><br>
+      <code>sendCmd()</code> بتبعت <code>POST /api/water?sec=30</code><br>
+      وأوامر تانية <code>/api/stop</code> و<code>/api/thresholds</code>
+    </p>
+  </section>
+
+  <footer>نموذج محاكاة — لا يتصل بأي جهاز أو خدمة حقيقية. للعرض في البورتفوليو.</footer>
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================================
+ *  نقطة الربط بالهاردوير
+ *  sim  = محاكاة كاملة بدون أي طلب خارجي
+ *  http = ESP32 على نفس الشبكة، بنفس مسارات الفيرموير
+ * ==========================================================================*/
+const LINK = {
+  mode: "sim",
+  http: { base: "http://192.168.1.51", state: "/api/state", water: "/api/water", stop: "/api/stop", thr: "/api/thresholds" },
+  mqtt: { url: "ws://192.168.1.10:9001", base: "garden/zone1", state: "garden/zone1/state",
+          notify: "garden/zone1/notify", cmd: "garden/zone1/cmd/" }
+};
+
+const state = {
+  soil: 47,            // نسبة رطوبة التربة
+  temp: 29.4,
+  hum: 52,
+  waterOk: true,
+  pumpOn: false,
+  pumpStart: 0,
+  pumpSeconds: 0,
+  lastStop: -999,
+  thOn: 35,
+  thOff: 55,
+  history: [],
+  log: []
+};
+
+const MAX_PUMP_MS = 120000;    // نفس حماية الفيرموير
+const COOLDOWN_MS = 60000;     // في المحاكاة قصّرناها دقيقة بدل ١٠
+const $ = (id) => document.getElementById(id);
+const fmt = (n, d = 0) => Number(n).toFixed(d);
+
+/* ------------------------------ المحاكاة ------------------------------ */
+function simulate(dtSec) {
+  // في وضع الهاردوير مفيش محاكاة — البيانات بتيجي من اللوحة
+  if (LINK.mode !== "sim") return;
+  const now = Date.now();
+  const hour = new Date().getHours() + new Date().getMinutes() / 60;
+  const daylight = Math.max(0, Math.sin((hour - 6) / 12 * Math.PI));
+
+  // الجو: حرارة نهارية + تشويش
+  const tempTarget = 24 + 8 * daylight;
+  state.temp += (tempTarget - state.temp) * 0.02 + (Math.random() - 0.5) * 0.08;
+  const humTarget = 62 - (state.temp - 26) * 1.8;
+  state.hum += (humTarget - state.hum) * 0.03 + (Math.random() - 0.5) * 0.3;
+
+  // التربة: تبخر أسرع في الحر، والمضخة تزوّد الرطوبة
+  const evap = 0.10 * (1 + Math.max(0, state.temp - 28) * 0.06);
+  state.soil -= evap;
+  if (state.pumpOn) state.soil += 1.1;
+  state.soil = Math.max(4, Math.min(96, state.soil));
+
+  // منطق التحكم — نفس منطق الفيرموير
+  if (state.pumpOn) {
+    state.pumpSeconds = (now - state.pumpStart) / 1000;
+    if (state.soil >= state.thOff) stopPump("التربة وصلت للحد المطلوب");
+    else if (now - state.pumpStart > MAX_PUMP_MS) stopPump("وصلنا لأقصى زمن تشغيل");
+  } else if (state.waterOk && state.soil <= state.thOn && (now - state.lastStop) > COOLDOWN_MS) {
+    startPump("التربة نشفت");
+  }
+
+  state.history.push({ t: now, soil: state.soil, thOn: state.thOn, thOff: state.thOff });
+  if (state.history.length > 181) state.history.shift();
+}
+
+function startPump(reason) {
+  if (state.pumpOn) return;
+  if (!state.waterOk) { addLog("مفيش مياه في الخزان — الري اتلغى", "warn"); return; }
+  state.pumpOn = true;
+  state.pumpStart = Date.now();
+  state.pumpSeconds = 0;
+  addLog("بدأ الري — الرطوبة " + fmt(state.soil) + "٪ (" + reason + ")", "ok");
+  renderPump();
+}
+
+function stopPump(reason) {
+  if (!state.pumpOn) return;
+  state.pumpOn = false;
+  state.lastStop = Date.now();
+  state.pumpSeconds = 0;
+  addLog("قفل الري — " + reason, "ok");
+  renderPump();
+}
+
+/* ------------------------------ الرسم ------------------------------ */
+function drawChart() {
+  const cv = $("chart");
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const data = state.history;
+  if (data.length < 2) return;
+  const padT = 12, padB = 18, padL = 32, padR = 8;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  const x = (i) => padL + (i / (data.length - 1)) * plotW;
+  const y = (v) => padT + (1 - v / 100) * plotH;
+
+  ctx.font = "10px 'Noto Sans Arabic', Tahoma, sans-serif";
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  for (let v = 0; v <= 100; v += 25) {
+    ctx.strokeStyle = "rgba(32,64,51,.9)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y(v)); ctx.lineTo(w - padR, y(v)); ctx.stroke();
+    ctx.fillStyle = "#7f9e8c"; ctx.fillText(v + "٪", 2, y(v));
+  }
+
+  // حدود التشغيل
+  [["#f59e0b", state.thOn], ["#38bdf8", state.thOff]].forEach(([c, v]) => {
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = c; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(padL, y(v)); ctx.lineTo(w - padR, y(v)); ctx.stroke();
+    ctx.setLineDash([]);
+  });
+
+  // منطقة تحت المنحنى
+  const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+  grad.addColorStop(0, "rgba(74,222,128,.28)"); grad.addColorStop(1, "rgba(74,222,128,0)");
+  ctx.beginPath();
+  ctx.moveTo(x(0), y(data[0].soil));
+  data.forEach((p, i) => ctx.lineTo(x(i), y(p.soil)));
+  ctx.lineTo(x(data.length - 1), padT + plotH); ctx.lineTo(x(0), padT + plotH);
+  ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+
+  ctx.beginPath();
+  data.forEach((p, i) => i ? ctx.lineTo(x(i), y(p.soil)) : ctx.moveTo(x(i), y(p.soil)));
+  ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.stroke();
+
+  // نقاط الري
+  ctx.fillStyle = "#38bdf8";
+  data.forEach((p, i) => { if (p.pump && i > 0 && !data[i - 1].pump) { ctx.beginPath(); ctx.arc(x(i), y(p.soil), 3, 0, Math.PI * 2); ctx.fill(); } });
+
+  const last = data[data.length - 1];
+  ctx.beginPath(); ctx.arc(x(data.length - 1), y(last.soil), 3.4, 0, Math.PI * 2);
+  ctx.fillStyle = "#4ade80"; ctx.fill();
+  ctx.strokeStyle = "#07120c"; ctx.lineWidth = 2; ctx.stroke();
+
+  ctx.fillStyle = "#5f8a72"; ctx.textAlign = "left"; ctx.fillText("قبل ٦ دقايق", padL, h - 6);
+  ctx.textAlign = "right"; ctx.fillText("الآن", w - padR, h - 6);
+}
+
+/* ------------------------------ الواجهة ------------------------------ */
+function renderGauge() {
+  const pct = Math.max(0, Math.min(100, state.soil));
+  const C = 2 * Math.PI * 52;
+  $("arc").style.strokeDashoffset = String(C - (pct / 100) * C);
+  $("soilPct").textContent = fmt(pct) + "٪";
+  $("tempVal").textContent = fmt(state.temp, 1);
+  $("humVal").textContent = fmt(state.hum);
+  $("waterVal").textContent = state.waterOk ? "✓" : "!";
+  $("waterUnit").textContent = state.waterOk ? "مليان" : "فاضي";
+  $("waterUnit").style.color = state.waterOk ? "" : "#f87171";
+  const t = new Date();
+  $("lastRead").textContent = t.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+function renderPump() {
+  const badge = $("pumpBadge");
+  if (state.pumpOn) {
+    $("pumpText").textContent = "المضخة شغالة";
+    $("pumpWhy").textContent = "بتسقي من " + fmt(state.pumpSeconds) + " ثانية — هتقفل لوحدها عند " + state.thOff + "٪ أو بعد دقيقتين.";
+    badge.className = "pumpstate on";
+    badge.textContent = "● شغالة الآن";
+    $("waterBtn").disabled = true;
+  } else {
+    $("pumpText").textContent = "المضخة مقفولة";
+    const cooldown = Math.max(0, Math.ceil((COOLDOWN_MS - (Date.now() - state.lastStop)) / 1000));
+    $("pumpWhy").textContent = cooldown > 0
+      ? "فترة تهدئة — باقي " + cooldown + " ثانية قبل أي دورة جديدة."
+      : "التربة فوق حد الري — مفيش سقي دلوقتي.";
+    badge.className = "pumpstate";
+    badge.textContent = "● جاهزة";
+    $("waterBtn").disabled = false;
+  }
+}
+
+function addLog(text, kind) {
+  const now = new Date();
+  state.log.unshift({
+    time: now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+    text, kind: kind || "info"
+  });
+  if (state.log.length > 50) state.log.pop();
+  renderLog();
+}
+
+function renderLog() {
+  const ul = $("logList");
+  ul.innerHTML = "";
+  state.log.forEach(e => {
+    const li = document.createElement("li");
+    const color = e.kind === "warn" ? "#fbbf24" : e.kind === "manual" ? "#a78bfa" : "#86efac";
+    li.innerHTML = '<time>' + e.time + '</time><span class="txt">' + e.text + '</span>';
+    li.querySelector(".txt").style.color = color;
+    ul.appendChild(li);
+  });
+  $("logCount").textContent = state.log.length.toLocaleString("ar-EG");
+}
+
+/* ------------------------------ الربط ------------------------------ */
+async function readState() {
+  if (LINK.mode !== "http") return null;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 5000);
+  let res;
+  try {
+    res = await fetch(LINK.http.base + LINK.http.state, { cache: "no-store", signal: ctl.signal });
+  } finally { clearTimeout(timer); }
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+
+async function sendCmd(path, params) {
+  if (LINK.mode === "sim") return;
+  const qs = params ? "?" + new URLSearchParams(params).toString() : "";
+  try {
+    const res = await fetch(LINK.http.base + path + qs, { method: "POST" });
+    setStatus(res.ok ? "ok" : "err", res.ok ? "الأمر وصل للوحة" : "اللوحة رفضت الأمر: " + res.status);
+  } catch { setStatus("err", "مفيش اتصال باللوحة — رجعنا للمحاكاة"); }
+}
+
+function setStatus(kind, text) {
+  $("linkStatus").className = "status" + (kind === "ok" ? " ok" : kind === "err" ? " err" : "");
+  $("linkText").textContent = text;
+}
+
+/* ------------------------------ الأحداث ------------------------------ */
+function bindUI() {
+  $("waterBtn").addEventListener("click", () => {
+    startPump("أمر يدوي");
+    sendCmd(LINK.http.water, { sec: 30 });
+    $("waterHint").textContent = "أمر يدوي اشتغل — بيقفل تلقائيًا بعد ٣٠ ثانية.";
+  });
+
+  $("stopBtn").addEventListener("click", () => {
+    stopPump("إيقاف يدوي من المستخدم");
+    sendCmd(LINK.http.stop);
+  });
+
+  $("thOn").addEventListener("input", e => {
+    state.thOn = Number(e.target.value);
+    $("thOnVal").textContent = state.thOn + "٪";
+    $("thOnTag").textContent = state.thOn;
+    if (state.thOff <= state.thOn + 5) {
+      state.thOff = Math.min(95, state.thOn + 10);
+      $("thOff").value = state.thOff;
+      $("thOffVal").textContent = state.thOff + "٪";
+    }
+    drawChart();
+  });
+  $("thOn").addEventListener("change", () => sendCmd(LINK.http.thr, { on: state.thOn, off: state.thOff }));
+
+  $("thOff").addEventListener("input", e => {
+    state.thOff = Number(e.target.value);
+    $("thOffVal").textContent = state.thOff + "٪";
+    drawChart();
+  });
+  $("thOff").addEventListener("change", () => sendCmd(LINK.http.thr, { on: state.thOn, off: state.thOff }));
+
+  $("manualBtn").addEventListener("click", () => {
+    const type = $("mType").value;
+    const v = parseFloat($("mVal").value);
+    if (!isFinite(v)) { addLog("قراءة غير صالحة — اكتب رقم", "warn"); return; }
+    if (type === "soil") {
+      if (v < 0 || v > 100) { addLog("الرطوبة لازم تكون بين ٠ و١٠٠", "warn"); return; }
+      state.soil = v;
+      state.history.push({ t: Date.now(), soil: v, thOn: state.thOn, thOff: state.thOff });
+      addLog("قراءة يدوية: رطوبة التربة = " + v + "٪", "manual");
+      if (v <= state.thOn && !state.pumpOn) startPump("قراءة يدوية تحت الحد");
+    } else {
+      if (v < 0 || v > 60) { addLog("الحرارة خارج المدى المسموح", "warn"); return; }
+      state.temp = v;
+      addLog("قراءة يدوية: حرارة = " + v + "°م", "manual");
+    }
+    $("mVal").value = "";
+    renderGauge(); drawChart();
+  });
+
+  $("mode").addEventListener("change", async e => {
+    LINK.mode = e.target.value;
+    if (LINK.mode === "sim") { setStatus("", "بيانات محاكاة — مفيش أي اتصال خارجي"); return; }
+    setStatus("", "بيحاول يتصل باللوحة…");
+    try {
+      const d = await readState();
+      if (d) {
+        state.soil = Number(d.soil ?? state.soil);
+        state.temp = Number(d.temp ?? state.temp);
+        state.hum = Number(d.hum ?? state.hum);
+        state.pumpOn = !!d.pump;
+        state.waterOk = !!d.water;
+        if (d.thOn) state.thOn = Number(d.thOn);
+        if (d.thOff) state.thOff = Number(d.thOff);
+        renderGauge(); renderPump(); drawChart();
+        setStatus("ok", "متصل باللوحة — البيانات حقيقية");
+        addLog("اتصال ناجح باللوحة عبر HTTP");
+      }
+    } catch {
+      setStatus("err", "تعذّر الاتصال — شغّال على المحاكاة");
+      addLog("فشل الاتصال باللوحة، رجعنا للمحاكاة", "warn");
+    }
+  });
+
+  $("httpBase").addEventListener("input", e => { LINK.http.base = e.target.value.trim(); });
+}
+
+/* ------------------------------ التشغيل ------------------------------ */
+function seed() {
+  const now = Date.now();
+  let s = 52;
+  for (let i = 60; i > 0; i--) {
+    s -= 0.05 + Math.random() * 0.04;
+    state.history.push({ t: now - i * 6000, soil: s, thOn: state.thOn, thOff: state.thOff });
+  }
+  state.soil = s;
+}
+
+function start() {
+  bindUI();
+  seed();
+  renderGauge(); renderPump();
+  addLog("النظام بدأ — وضع المحاكاة");
+  addLog("حساس رطوبة التربة متصل · الخزان مليان");
+  drawChart();
+
+  setInterval(() => {
+    simulate(2);
+    state.history[state.history.length - 1].pump = state.pumpOn;
+    renderGauge(); renderPump(); drawChart();
+  }, 2000);
+
+  window.addEventListener("resize", drawChart);
+}
+
+document.addEventListener("DOMContentLoaded", start);
+</script>
+</body>
+</html>
