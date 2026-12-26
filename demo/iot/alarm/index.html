@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إنذار حرارة ودخان — لوحة التحكم</title>
+<style>
+  :root{
+    --bg:#140c0a; --card:#201410; --card2:#2a1a14; --line:#42281f;
+    --txt:#faeee9; --muted:#c0a396; --accent:#fbbf24; --accent-dim:#4a2f0b;
+    --safe:#22c55e; --warn:#f59e0b; --danger:#ef4444;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 420px at 100% -8%, #3a1d10 0%, transparent 60%),
+      radial-gradient(700px 380px at 0% 0%, #2a1712 0%, transparent 55%),
+      var(--bg);
+    color:var(--txt);
+    font-family:'Noto Sans Arabic','Segoe UI',Tahoma,system-ui,sans-serif;
+    font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+    padding:16px 14px 40px;
+  }
+  .wrap{max-width:880px;margin:0 auto}
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+  h1{font-family:'Noto Kufi Arabic','Noto Sans Arabic',Tahoma,sans-serif;font-size:20px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:12.5px;margin:0}
+  .pill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:#3a2408;color:#fcd34d;
+    border:1px solid #7c4a09;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:600}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
+    border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:0 8px 24px -18px #000}
+  .card h2{font-family:'Noto Kufi Arabic','Noto Sans Arabic',Tahoma,sans-serif;font-size:13px;font-weight:600;
+    color:#e5c9b8;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .card h2 .tag{font-family:'Noto Sans Arabic',Tahoma,sans-serif;font-size:10.5px;color:var(--muted);font-weight:400}
+
+  /* بانر الحالة */
+  .banner{border-radius:16px;padding:16px;margin-bottom:12px;display:flex;align-items:center;gap:14px;
+    border:1px solid var(--line);background:linear-gradient(180deg,#12351f,#0d2417);transition:.3s}
+  .banner .ico{font-size:30px;line-height:1}
+  .banner .ttl{font-family:'Noto Kufi Arabic',Tahoma,sans-serif;font-size:17px;font-weight:700}
+  .banner .desc{font-size:12px;color:#a9c9b5;margin-top:2px}
+  .banner.warn{background:linear-gradient(180deg,#3d2a08,#241906);border-color:#7c4a09}
+  .banner.warn .desc{color:#f3d9a4}
+  .banner.alarm{background:linear-gradient(180deg,#4a1512,#2a0c0b);border-color:#b91c1c;
+    animation:alarmPulse 1.4s infinite}
+  .banner.alarm .desc{color:#fca5a5}
+  @keyframes alarmPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.35)}50%{box-shadow:0 0 0 10px rgba(239,68,68,0)}}
+
+  .sensors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat{background:#180f0b;border:1px solid var(--line);border-radius:12px;padding:9px;text-align:center}
+  .stat .lbl{font-size:10.5px;color:var(--muted);display:block}
+  .stat .val{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+  .stat .unit{font-size:10.5px;color:var(--muted)}
+  .chartbox{position:relative;height:118px;margin-top:2px}
+  .chartbox.small{height:92px}
+  canvas{width:100%;height:100%;display:block}
+  .legend{display:flex;gap:12px;font-size:10.5px;color:var(--muted);margin-top:4px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:9px;height:3px;border-radius:2px;margin-inline-end:4px;vertical-align:middle}
+  .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  button{font-family:inherit;font-size:13px;font-weight:600;color:var(--txt);background:#2a1a14;
+    border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer;transition:.15s}
+  button:hover{border-color:#6b4130;background:#331f17}
+  button:active{transform:scale(.985)}
+  button.primary{background:var(--accent);color:#2a1a00;border-color:var(--accent)}
+  button.primary:hover{filter:brightness(1.06)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .thr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  label.fl{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+  input[type=number],input[type=text],select{width:100%;font-family:inherit;font-size:13px;color:var(--txt);
+    background:#180f0b;border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+  input:focus,select:focus{outline:0;border-color:var(--accent)}
+  .manual{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+  .table{max-height:210px;overflow:auto;font-size:11.5px}
+  table{width:100%;border-collapse:collapse}
+  th{position:sticky;top:0;background:#241610;color:var(--muted);font-weight:600;font-size:10.5px;
+    text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+  td{padding:6px 4px;border-bottom:1px dashed #33201a;font-variant-numeric:tabular-nums}
+  td.st{padding:0 4px}
+  .tagst{display:inline-block;padding:1px 7px;border-radius:99px;font-size:10px;font-weight:600}
+  .tagst.safe{background:#12351f;color:#86efac}
+  .tagst.warn{background:#3d2a08;color:#fcd34d}
+  .tagst.alarm{background:#4a1512;color:#fca5a5}
+  .hint{font-size:11px;color:var(--muted);margin:8px 0 0;line-height:1.7}
+  .status{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin-top:8px}
+  .status .dot{animation:none;background:var(--muted)}
+  .status.ok .dot{background:var(--safe)}
+  .status.err .dot{background:var(--danger)}
+  code{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;background:#180f0b;padding:1px 5px;border-radius:5px;color:#fcd34d;unicode-bidi:isolate;direction:ltr}
+  footer{text-align:center;color:#7a5a4c;font-size:10.5px;margin-top:18px}
+  @media (max-width:400px){
+    body{padding:12px 10px 34px;font-size:14.5px}
+    h1{font-size:18px}
+    .stat .val{font-size:17px}
+    .card{padding:12px}
+    .banner .ttl{font-size:15px}
+    .banner .ico{font-size:26px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1>إنذار حرارة ودخان</h1>
+      <p class="sub">MQ-2 + DHT22 · جرس + إشعار · ESP32</p>
+    </div>
+    <span class="pill"><span class="dot"></span>محاكاة حيّة</span>
+  </header>
+
+  <!-- الحالة -->
+  <div class="banner" id="banner">
+    <div class="ico" id="bannerIco"></div>
+    <div style="flex:1">
+      <div class="ttl" id="bannerTitle">كل حاجة آمنة</div>
+      <div class="desc" id="bannerDesc">الدخان والحرارة في المدى الطبيعي — النظام بيراقب كل ٥ ثوانٍ.</div>
+    </div>
+  </div>
+
+  <!-- القراءات -->
+  <section class="card">
+    <h2>القراءات الحالية <span class="tag" id="lastRead">—</span></h2>
+    <div class="sensors">
+      <div class="stat"><span class="lbl">الدخان</span><span class="val" id="smokeVal">—</span><span class="unit">0–1000</span></div>
+      <div class="stat"><span class="lbl">الحرارة</span><span class="val" id="tempVal">—</span><span class="unit">°م</span></div>
+      <div class="stat"><span class="lbl">أعلى قراءة</span><span class="val" id="peakVal">—</span><span class="unit" id="peakUnit">دخان</span></div>
+    </div>
+    <div style="margin-top:12px">
+      <div class="legend" style="margin:0 0 2px"><span><i style="background:#fbbf24"></i>الدخان — آخر ٤ دقايق</span></div>
+      <div class="chartbox"><canvas id="chartSmoke"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#f59e0b"></i>حد التحذير <span id="warnTag">300</span></span>
+        <span><i style="background:#ef4444"></i>حد الإنذار <span id="alarmTag">600</span></span>
+      </div>
+    </div>
+    <div style="margin-top:10px">
+      <div class="legend" style="margin:0 0 2px"><span><i style="background:#fb923c"></i>الحرارة</span></div>
+      <div class="chartbox small"><canvas id="chartTemp"></canvas></div>
+    </div>
+  </section>
+
+  <!-- التحكم -->
+  <section class="card">
+    <h2>التحكم <span class="tag">الجرس</span></h2>
+    <div class="btnrow">
+      <button class="primary" id="muteBtn">اكتم الجرس ٥ دقايق</button>
+      <button id="testBtn">اختبار الإنذار</button>
+    </div>
+    <p class="hint" id="muteHint">الكتم بيسكت الجرس بس — الإنذار بيفضل مسجّل، ولو المستوى طلع لإنذار كامل الكتم بيتلغي تلقائيًا.</p>
+  </section>
+
+  <!-- الحدود -->
+  <section class="card">
+    <h2>حدود الإنذار <span class="tag">قابلة للتعديل</span></h2>
+    <div class="thr">
+      <div>
+        <label class="fl" for="warnIn">تحذير دخان عند</label>
+        <input type="number" id="warnIn" value="300" min="50" max="900" step="10">
+      </div>
+      <div>
+        <label class="fl" for="alarmIn">إنذار دخان عند</label>
+        <input type="number" id="alarmIn" value="600" min="100" max="1000" step="10">
+      </div>
+      <div>
+        <label class="fl" for="tempIn">إنذار حرارة عند (°م)</label>
+        <input type="number" id="tempIn" value="60" min="35" max="90" step="1">
+      </div>
+      <div>
+        <label class="fl" for="riseIn">فرق الحرارة في ٥ دقايق</label>
+        <input type="number" id="riseIn" value="4" min="2" max="15" step="0.5">
+      </div>
+    </div>
+    <p class="hint">الفرق الحراري أهم من الرقم المطلق: حريق بسيط بيرفع الحرارة ٥ درجات في دقايق قبل ما الدخان يوصل للحساس.</p>
+  </section>
+
+  <!-- إدخال قراءة -->
+  <section class="card">
+    <h2>إدخال قراءة يدوية <span class="tag">اختبار المنطق</span></h2>
+    <div class="manual">
+      <div>
+        <label class="fl" for="mType">القراءة</label>
+        <select id="mType">
+          <option value="smoke">دخان (0–1000)</option>
+          <option value="temp">حرارة (°م)</option>
+        </select>
+      </div>
+      <div>
+        <label class="fl" for="mVal">القيمة</label>
+        <input type="number" id="mVal" step="1" placeholder="مثال: 650">
+      </div>
+      <button id="manualBtn">تسجيل</button>
+    </div>
+    <p class="hint">جرّب تدخل ٧٠٠ في الدخان: البانر هيبقى أحمر، الجرس هيرن، والإشعار هيتسجل في السجل.</p>
+  </section>
+
+  <!-- السجل -->
+  <section class="card">
+    <h2>سجل القراءات <span class="tag" id="logCount">٠</span></h2>
+    <div class="table">
+      <table>
+        <thead><tr><th>الوقت</th><th>الدخان</th><th>الحرارة</th><th>الحالة</th></tr></thead>
+        <tbody id="logBody"></tbody>
+      </table>
+    </div>
+    <p class="hint">في الفيرموير السجل دايري في الرام (١٢٠ قراءة) وبيتقرأ من <code>GET /api/log</code>.</p>
+  </section>
+
+  <!-- الربط -->
+  <section class="card">
+    <h2>الربط بالهاردوير <span class="tag">MQTT / HTTP</span></h2>
+    <div>
+      <label class="fl" for="mode">وضع التشغيل</label>
+      <select id="mode">
+        <option value="sim">محاكاة (بدون هاردوير)</option>
+        <option value="http">HTTP — ESP32 على نفس الشبكة</option>
+      </select>
+    </div>
+    <div style="margin-top:8px">
+      <label class="fl" for="httpBase">عنوان اللوحة</label>
+      <input type="text" id="httpBase" value="http://192.168.1.52" spellcheck="false">
+    </div>
+    <div class="status" id="linkStatus"><span class="dot"></span><span id="linkText">بيانات محاكاة — مفيش أي اتصال خارجي</span></div>
+    <p class="hint">
+      نقطة الربط في الكود:<br>
+      <code>readState()</code> بتقرأ <code>GET /api/state</code> و<code>GET /api/log</code><br>
+      <code>sendCmd()</code> بتبعت <code>POST /api/mute</code><br>
+      والمواضيع في وضع MQTT هي<br>
+      <code>home/alarm/notify</code> و<code>home/alarm/state</code>
+    </p>
+  </section>
+
+  <footer>نموذج محاكاة — لا يتصل بأي جهاز أو خدمة إنذار حقيقية. للعرض في البورتفوليو.</footer>
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================================
+ *  نقطة الربط بالهاردوير — sim / http
+ * ==========================================================================*/
+const LINK = {
+  mode: "sim",
+  http: { base: "http://192.168.1.52", state: "/api/state", log: "/api/log", mute: "/api/mute" },
+  mqtt: { url: "ws://192.168.1.10:9001", state: "home/alarm/state", notify: "home/alarm/notify" }
+};
+
+const state = {
+  smoke: 120, temp: 29.5, hum: 45,
+  level: 0,                    // 0 آمن، 1 تحذير، 2 إنذار
+  smokeHist: [], tempHist: [],
+  log: [],
+  peakSmoke: 0, peakTemp: 0,
+  mutedUntil: 0,
+  testUntil: 0,
+  th: { warn: 300, alarm: 600, temp: 60, rise: 4 },
+  lastLevel: 0,
+  eventUntil: 0,               // نهاية حدث دخان محاكى
+  eventPeak: 0,
+  holdSmokeUntil: 0,           // تثبيت قراءة يدوية
+  holdTempUntil: 0
+};
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n, d = 0) => Number(n).toFixed(d);
+const LEVEL_NAMES = ["آمن", "تحذير", "إنذار"];
+
+/* ------------------------------ المحاكاة ------------------------------ */
+function simulate() {
+  // في وضع الهاردوير مفيش محاكاة — البيانات بتيجي من اللوحة
+  if (LINK.mode !== "sim") return;
+  const now = Date.now();
+
+  // حدث "طبخ" عشوائي كل شوية: الدخان بيطلع لفترة وبعدين يرجع
+  if (now > state.eventUntil && Math.random() < 0.035) {
+    state.eventUntil = now + 12000 + Math.random() * 10000;
+    state.eventPeak = 320 + Math.random() * 160;
+  }
+  const inEvent = now < state.eventUntil;
+  const base = 110 + Math.sin(now / 90000) * 15;
+  const target = inEvent ? state.eventPeak : base;
+  // القراءة اليدوية بتتحجز ٢٥ ثانية قبل ما المحاكاة تسحبها تاني
+  if (now > state.holdSmokeUntil) {
+    state.smoke += (target - state.smoke) * 0.25 + (Math.random() - 0.5) * 12;
+    state.smoke = Math.max(20, Math.min(1000, state.smoke));
+  }
+
+  // الحرارة: يومية + تشويش
+  const hour = new Date().getHours() + new Date().getMinutes() / 60;
+  const tempTarget = 26 + 6 * Math.max(0, Math.sin((hour - 7) / 12 * Math.PI));
+  if (now > state.holdTempUntil)
+    state.temp += (tempTarget - state.temp) * 0.02 + (Math.random() - 0.5) * 0.12;
+
+  state.smokeHist.push({ t: now, v: state.smoke });
+  state.tempHist.push({ t: now, v: state.temp });
+  if (state.smokeHist.length > 121) state.smokeHist.shift();
+  if (state.tempHist.length > 121) state.tempHist.shift();
+
+  if (state.smoke > state.peakSmoke) state.peakSmoke = state.smoke;
+  if (state.temp > state.peakTemp) state.peakTemp = state.temp;
+
+  evaluate();
+}
+
+function currentLevel() {
+  if (Date.now() < state.testUntil) return 2;
+  if (state.smoke >= state.th.alarm || state.temp >= state.th.temp) return 2;
+  // معدل الارتفاع: مقارنة بأقدم قراءة في آخر ٥ دقايق
+  const old = state.tempHist[0];
+  if (old && (state.temp - old.v) >= state.th.rise) return 2;
+  if (state.smoke >= state.th.warn) return 1;
+  return 0;
+}
+
+function evaluate() {
+  const lvl = currentLevel();
+  if (lvl !== state.level) {
+    const prev = state.level;
+    state.level = lvl;
+    if (lvl === 2) {
+      state.mutedUntil = 0;          // الإنذار الكامل بيلغي الكتم
+      addLog("إنذار: " + alarmReason(), 2);
+    } else if (lvl === 1) {
+      addLog("تحذير: " + warnReason(), 1);
+    } else if (prev > 0) {
+      addLog("رجعت الحالة آمنة", 0);
+    }
+    renderBanner();
+  }
+  renderBanner();
+}
+
+function alarmReason() {
+  if (Date.now() < state.testUntil) return "اختبار يدوي للجرس";
+  if (state.smoke >= state.th.alarm) return "دخان كثيف (" + fmt(state.smoke) + ")";
+  if (state.temp >= state.th.temp) return "حرارة عالية جدًا (" + fmt(state.temp, 1) + "°م)";
+  return "ارتفاع سريع في الحرارة";
+}
+function warnReason() {
+  if (state.smoke >= state.th.warn) return "دخان متزايد (" + fmt(state.smoke) + ")";
+  return "الحرارة أعلى من المعتاد";
+}
+
+/* ------------------------------ الرسم ------------------------------ */
+function drawLine(cv, data, opts) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h || data.length < 2) return;
+  if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const padT = 8, padB = 14, padL = 30, padR = 6;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  const min = opts.min, max = opts.max;
+  const x = (i) => padL + (i / (data.length - 1)) * plotW;
+  const y = (v) => padT + (1 - (v - min) / (max - min)) * plotH;
+
+  ctx.font = "9px 'Noto Sans Arabic', Tahoma, sans-serif";
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  for (let i = 0; i <= 2; i++) {
+    const v = min + (max - min) * i / 2;
+    ctx.strokeStyle = "rgba(66,40,31,.9)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y(v)); ctx.lineTo(w - padR, y(v)); ctx.stroke();
+    ctx.fillStyle = "#a8877a"; ctx.fillText(fmt(v), 2, y(v));
+  }
+
+  (opts.lines || []).forEach(l => {
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = l.color; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(padL, y(l.value)); ctx.lineTo(w - padR, y(l.value)); ctx.stroke();
+    ctx.setLineDash([]);
+  });
+
+  const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+  grad.addColorStop(0, opts.fill); grad.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.beginPath();
+  ctx.moveTo(x(0), y(data[0].v));
+  data.forEach((p, i) => ctx.lineTo(x(i), y(Math.max(min, Math.min(max, p.v)))));
+  ctx.lineTo(x(data.length - 1), padT + plotH); ctx.lineTo(x(0), padT + plotH);
+  ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+
+  ctx.beginPath();
+  data.forEach((p, i) => i ? ctx.lineTo(x(i), y(Math.max(min, Math.min(max, p.v)))) : ctx.moveTo(x(i), y(Math.max(min, Math.min(max, p.v)))));
+  ctx.strokeStyle = opts.color; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.stroke();
+
+  const lastV = Math.max(min, Math.min(max, data[data.length - 1].v));
+  ctx.beginPath(); ctx.arc(x(data.length - 1), y(lastV), 3.2, 0, Math.PI * 2);
+  ctx.fillStyle = opts.color; ctx.fill();
+  ctx.strokeStyle = "#140c0a"; ctx.lineWidth = 2; ctx.stroke();
+}
+
+function drawCharts() {
+  drawLine($("chartSmoke"), state.smokeHist, {
+    min: 0, max: 1000, color: "#fbbf24", fill: "rgba(251,191,36,.26)",
+    lines: [{ value: state.th.warn, color: "#f59e0b" }, { value: state.th.alarm, color: "#ef4444" }]
+  });
+  drawLine($("chartTemp"), state.tempHist, {
+    min: 15, max: 70, color: "#fb923c", fill: "rgba(251,146,60,.20)",
+    lines: [{ value: state.th.temp, color: "#ef4444" }]
+  });
+}
+
+/* ------------------------------ الواجهة ------------------------------ */
+const BANNER_ICON = {
+  0: '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.6-2.9 7.7-7 9.5-4.1-1.8-7-4.9-7-9.5V6l7-3z"/><path d="M8.8 11.9l2.2 2.2 4.3-4.3"/></svg>',
+  1: '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2l8.6 15.4H3.4L12 4.2z"/><path d="M12 10v4.2"/><circle cx="12" cy="17" r="0.9" fill="#fbbf24" stroke="none"/></svg>',
+  2: '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9.5a6 6 0 10-12 0c0 5-2 6.2-2 6.2h16s-2-1.2-2-6.2z"/><path d="M10.4 19.2a1.9 1.9 0 003.2 0"/></svg>'
+};
+
+function renderBanner() {
+  const b = $("banner"), lvl = state.level;
+  b.className = "banner" + (lvl === 2 ? " alarm" : lvl === 1 ? " warn" : "");
+  $("bannerIco").innerHTML = BANNER_ICON[lvl];
+  const muted = Date.now() < state.mutedUntil;
+  if (lvl === 2) {
+    $("bannerTitle").textContent = muted ? "إنذار — الجرس مكتوم" : "إنذار — الجرس شغال";
+    $("bannerDesc").textContent = alarmReason() + (muted
+      ? " · الكتم باقي " + Math.ceil((state.mutedUntil - Date.now()) / 1000) + " ثانية"
+      : " · دوس كتم لو عارف السبب");
+  } else if (lvl === 1) {
+    $("bannerTitle").textContent = "تحذير";
+    $("bannerDesc").textContent = warnReason() + " — راقب القراءة، الإنذار هيفتح عند " + state.th.alarm + ".";
+  } else {
+    $("bannerTitle").textContent = "كل حاجة آمنة";
+    $("bannerDesc").textContent = "الدخان والحرارة في المدى الطبيعي — النظام بيراقب كل ٥ ثوانٍ.";
+  }
+  $("smokeVal").textContent = fmt(state.smoke);
+  $("tempVal").textContent = fmt(state.temp, 1);
+  $("peakVal").textContent = fmt(state.peakSmoke);
+  $("lastRead").textContent = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+function addLog(text, lvl) {
+  const now = new Date();
+  state.log.unshift({
+    time: now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+    smoke: Math.round(state.smoke), temp: state.temp, lvl: lvl === undefined ? state.level : lvl
+  });
+  if (state.log.length > 60) state.log.pop();
+  renderLog();
+}
+
+function renderLog() {
+  const tb = $("logBody");
+  tb.innerHTML = "";
+  state.log.forEach(e => {
+    const tr = document.createElement("tr");
+    const cls = e.lvl === 2 ? "alarm" : e.lvl === 1 ? "warn" : "safe";
+    tr.innerHTML = "<td>" + e.time + "</td><td>" + e.smoke + "</td><td>" + fmt(e.temp, 1) +
+      "</td><td class='st'><span class='tagst " + cls + "'>" + LEVEL_NAMES[e.lvl] + "</span></td>";
+    tb.appendChild(tr);
+  });
+  $("logCount").textContent = state.log.length.toLocaleString("ar-EG");
+}
+
+/* ------------------------------ الربط ------------------------------ */
+async function readState() {
+  if (LINK.mode !== "http") return null;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 5000);
+  let res;
+  try {
+    res = await fetch(LINK.http.base + LINK.http.state, { cache: "no-store", signal: ctl.signal });
+  } finally { clearTimeout(timer); }
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+
+async function sendCmd(path) {
+  if (LINK.mode === "sim") return;
+  try {
+    const res = await fetch(LINK.http.base + path, { method: "POST" });
+    setStatus(res.ok ? "ok" : "err", res.ok ? "الأمر وصل للوحة" : "اللوحة رفضت الأمر: " + res.status);
+  } catch { setStatus("err", "مفيش اتصال باللوحة — رجعنا للمحاكاة"); }
+}
+
+function setStatus(kind, text) {
+  $("linkStatus").className = "status" + (kind === "ok" ? " ok" : kind === "err" ? " err" : "");
+  $("linkText").textContent = text;
+}
+
+/* ------------------------------ الأحداث ------------------------------ */
+function bindUI() {
+  $("muteBtn").addEventListener("click", () => {
+    state.mutedUntil = Date.now() + 300000;
+    addLog("الجرس اتكتم ٥ دقايق", state.level);
+    $("muteHint").textContent = "الجرس مكتوم لحد " +
+      new Date(state.mutedUntil).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) +
+      " — الإنذار لسه مسجّل في السجل.";
+    renderBanner();
+    sendCmd(LINK.http.mute);
+  });
+
+  $("testBtn").addEventListener("click", () => {
+    state.testUntil = Date.now() + 6000;
+    addLog("اختبار يدوي للجرس والإنذار", 2);
+    evaluate();
+  });
+
+  const thMap = { warnIn: "warn", alarmIn: "alarm", tempIn: "temp", riseIn: "rise" };
+  Object.keys(thMap).forEach(id => {
+    $(id).addEventListener("input", e => {
+      const v = parseFloat(e.target.value);
+      if (!isFinite(v)) return;
+      state.th[thMap[id]] = v;
+      $("warnTag").textContent = state.th.warn;
+      $("alarmTag").textContent = state.th.alarm;
+      drawCharts();
+    });
+  });
+
+  $("manualBtn").addEventListener("click", () => {
+    const type = $("mType").value;
+    const v = parseFloat($("mVal").value);
+    if (!isFinite(v)) { addLog("قراءة غير صالحة — اكتب رقم", state.level); return; }
+    if (type === "smoke") {
+      if (v < 0 || v > 1000) { addLog("الدخان لازم يكون بين ٠ و١٠٠٠", state.level); return; }
+      state.smoke = v;
+      state.holdSmokeUntil = Date.now() + 25000;
+      state.smokeHist.push({ t: Date.now(), v });
+      if (v > state.peakSmoke) state.peakSmoke = v;
+      addLog("قراءة يدوية: دخان = " + v, currentLevel());
+    } else {
+      if (v < -10 || v > 120) { addLog("الحرارة خارج المدى", state.level); return; }
+      state.temp = v;
+      state.holdTempUntil = Date.now() + 25000;
+      state.tempHist.push({ t: Date.now(), v });
+      if (v > state.peakTemp) state.peakTemp = v;
+      addLog("قراءة يدوية: حرارة = " + v + "°م", currentLevel());
+    }
+    $("mVal").value = "";
+    evaluate(); drawCharts(); renderBanner();
+  });
+
+  $("mode").addEventListener("change", async e => {
+    LINK.mode = e.target.value;
+    if (LINK.mode === "sim") { setStatus("", "بيانات محاكاة — مفيش أي اتصال خارجي"); return; }
+    setStatus("", "بيحاول يتصل باللوحة…");
+    try {
+      const d = await readState();
+      if (d) {
+        state.smoke = Number(d.smoke ?? state.smoke);
+        state.temp = Number(d.temp ?? state.temp);
+        state.level = Number(d.level ?? 0);
+        setStatus("ok", "متصل باللوحة — البيانات حقيقية");
+        addLog("اتصال ناجح باللوحة عبر HTTP", state.level);
+        evaluate(); renderBanner(); drawCharts();
+      }
+    } catch {
+      setStatus("err", "تعذّر الاتصال — شغّال على المحاكاة");
+      addLog("فشل الاتصال باللوحة، رجعنا للمحاكاة", state.level);
+    }
+  });
+
+  $("httpBase").addEventListener("input", e => { LINK.http.base = e.target.value.trim(); });
+}
+
+/* ------------------------------ التشغيل ------------------------------ */
+function seed() {
+  const now = Date.now();
+  let s = 130, t = 28.6;
+  for (let i = 60; i > 0; i--) {
+    s += (Math.random() - 0.5) * 14 + (125 - s) * 0.1;
+    t += (Math.random() - 0.5) * 0.1 + (28.8 - t) * 0.05;
+    state.smokeHist.push({ t: now - i * 4000, v: s });
+    state.tempHist.push({ t: now - i * 4000, v: t });
+  }
+  state.smoke = s; state.temp = t;
+  state.peakSmoke = Math.max(...state.smokeHist.map(p => p.v));
+  state.peakTemp = Math.max(...state.tempHist.map(p => p.v));
+}
+
+function start() {
+  bindUI();
+  seed();
+  renderBanner(); renderLog();
+  addLog("وحدة الإنذار اشتغلت — خط الأساس اتظبط", 0);
+  addLog("حساس MQ-2 اتسخّن وحساس الحرارة شغال", 0);
+  drawCharts();
+
+  setInterval(() => {
+    simulate();
+    renderBanner(); drawCharts();
+  }, 2000);
+
+  setInterval(() => { addLog("قراءة دورية", state.level); }, 5000);
+  setInterval(() => { if (Date.now() < state.mutedUntil) renderBanner(); }, 1000);
+
+  window.addEventListener("resize", drawCharts);
+}
+
+document.addEventListener("DOMContentLoaded", start);
+</script>
+</body>
+</html>
