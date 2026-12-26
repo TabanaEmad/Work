@@ -294,6 +294,29 @@ footer{padding:30px 0 46px;color:var(--muted);font-size:14.5px;text-align:center
 .iot-projects .tile{padding-bottom:16px}
 @media (min-width:760px){.iot-projects{grid-template-columns:1fr 1fr}}
 
+/* ---------- cashier card (gallery) ---------- */
+.scene-card--flat{transform:none !important}
+.frame--desk{display:block;height:auto;padding:14px}
+.g-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.g-num{font-size:12px;font-weight:800;color:#06231a;background:var(--mint);border-radius:999px;padding:4px 11px;letter-spacing:.3px}
+.g-os{font-size:12px;font-weight:700;color:#dff3e8;background:rgba(9,18,14,.8);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 11px}
+.gallery{display:grid;gap:9px}
+.g-main{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:12px;overflow:hidden;box-shadow:0 22px 40px -24px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.1)}
+.g-main img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:none;transform:none !important}
+.g-thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.g-thumb{padding:0;border:0;background:none;cursor:pointer;border-radius:8px;overflow:hidden;opacity:.6;box-shadow:0 0 0 1px rgba(255,255,255,.14);transition:opacity .2s,box-shadow .2s}
+.g-thumb img{display:block;width:100%;height:46px;object-fit:cover;object-position:top center;border-radius:8px;box-shadow:none;transform:none !important}
+.g-thumb:hover{opacity:.9}
+.g-thumb.is-on{opacity:1;box-shadow:0 0 0 2px var(--mint)}
+@media (min-width:760px){.g-thumb img{height:58px}}
+.lb{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(6,14,11,.95)}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:78vh;border-radius:14px;box-shadow:0 30px 60px -20px #000}
+.lb__bar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;color:#dfeee7;font-size:13px;font-weight:700}
+.lb__nav{position:absolute;bottom:16px;left:0;right:0;display:flex;justify-content:center;gap:10px}
+.lb__btn{font:inherit;font-size:13px;font-weight:700;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:9px 15px;cursor:pointer}
+.lb__btn:hover{background:rgba(255,255,255,.2)}
+
 /* ---------- reveal ---------- */
 .reveal{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
 .reveal.in{opacity:1;transform:none}
@@ -340,7 +363,7 @@ footer{padding:30px 0 46px;color:var(--muted);font-size:14.5px;text-align:center
       <p class="sub">أنا عماد. ببني منيو وطلبات للمطاعم، ومتجر للورش، وسيستم للمحلات. اللي تحت ده مش صور تصميم — دوس على اللينك وشوفه شغّال قدامك.</p>
       <div class="cta">
         <a class="btn btn-mint" href="https://wa.me/201093960624">كلّمني على واتساب</a>
-        <a class="btn btn-glass" href="#work">شوف الأنظمة التلاتة</a>
+        <a class="btn btn-glass" href="#work">شوف الأنظمة الأربعة</a>
       </div>
     </div>
 
@@ -369,8 +392,8 @@ footer{padding:30px 0 46px;color:var(--muted);font-size:14.5px;text-align:center
 <section id="work" class="gallery">
   <div class="wrap">
     <div class="eyebrow">مشاهد شغّالة</div>
-    <h2>تلات أنظمة، وكل واحد فيهم بيفتح دلوقتي</h2>
-    <p class="lead">كل واحد مبني على مقاس صاحبه: مطعم بيبيع، ورشة بتصنع، ومحل بيحاسب. مفيش تسجيل ومفيش حساب تجريبي — اللينك بيفتح على طول.</p>
+    <h2>أربع أنظمة: تلاتة بتفتح من اللينك، والكاشير بيتثبت على الجهاز</h2>
+    <p class="lead">كل واحد مبني على مقاس صاحبه: مطعم بيبيع، ورشة بتصنع، ومحل بيحاسب، وكاشير بيقف على جهاز المحل. التلاتة الأولى مفيش فيها تسجيل ولا حساب تجريبي، اللينك بيفتح على طول، والكاشير برنامج ويندوز بيتثبت على الجهاز.</p>
 
     <div class="work">
 
@@ -439,6 +462,39 @@ footer{padding:30px 0 46px;color:var(--muted);font-size:14.5px;text-align:center
           </div>
         </div>
       </article>
+      <article class="scene-card scene-card--flat reveal">
+        <div class="frame frame--desk">
+          <div class="g-top"><span class="g-num">مشهد ٠٤</span><span class="g-os">ويندوز · بدون إنترنت</span></div>
+          <div class="gallery">
+            <button class="g-main" type="button" aria-label="افتح شاشة البيع كبيرة">
+              <img src="https://tabanaemad.github.io/Work/assets/cashier/sale.png" alt="شاشة البيع في نظام الكاشير">
+            </button>
+            <div class="g-thumbs">
+              <button class="g-thumb is-on" type="button" data-src="https://tabanaemad.github.io/Work/assets/cashier/sale.png" data-cap="شاشة البيع" aria-label="شاشة البيع"><img src="https://tabanaemad.github.io/Work/assets/cashier/sale.png" alt="" loading="lazy"></button>
+              <button class="g-thumb" type="button" data-src="https://tabanaemad.github.io/Work/assets/cashier/admin.png" data-cap="لوحة المدير" aria-label="لوحة المدير"><img src="https://tabanaemad.github.io/Work/assets/cashier/admin.png" alt="" loading="lazy"></button>
+              <button class="g-thumb" type="button" data-src="https://tabanaemad.github.io/Work/assets/cashier/profit.png" data-cap="تقرير الأرباح" aria-label="تقرير الأرباح"><img src="https://tabanaemad.github.io/Work/assets/cashier/profit.png" alt="" loading="lazy"></button>
+              <button class="g-thumb" type="button" data-src="https://tabanaemad.github.io/Work/assets/cashier/cashiers.png" data-cap="مقارنة الكاشيرين" aria-label="مقارنة الكاشيرين"><img src="https://tabanaemad.github.io/Work/assets/cashier/cashiers.png" alt="" loading="lazy"></button>
+              <button class="g-thumb" type="button" data-src="https://tabanaemad.github.io/Work/assets/cashier/products.png" data-cap="الأصناف والباركودات" aria-label="الأصناف والباركودات"><img src="https://tabanaemad.github.io/Work/assets/cashier/products.png" alt="" loading="lazy"></button>
+            </div>
+          </div>
+        </div>
+        <div class="body">
+          <span class="tag">كاشير · ويندوز</span>
+          <h3>كاشير — نظام نقاط بيع للجهاز</h3>
+          <p class="desc">برنامج ويندوز مستقل بيتثبت على جهاز المحل وبيشتغل بدون إنترنت. البيانات كلها على الجهاز نفسه: أصناف، بيع، مخزون، ورديات، وتقارير.</p>
+          <ul class="feat">
+            <li>بيع بالسكان أو بالباركود، وأكثر من باركود للصنف الواحد</li>
+            <li>مخزون وموردين وتنبيه لما الصنف يقرّب يخلص</li>
+            <li>ربح لكل صنف، وتقرير مبيعات وأرباح</li>
+            <li>ورديات ودرج لكل كاشير، ومقارنة بين الكاشيرين</li>
+            <li>مرتجعات، نسخ احتياطي واستعادة، وصلاحيات مدير وكاشير</li>
+          </ul>
+          <div class="link">
+            <a class="link-go" href="#" data-gallery-open>شوف الشاشات ←</a>
+          </div>
+        </div>
+      </article>
+
 
     </div>
 
@@ -764,5 +820,41 @@ footer{padding:30px 0 46px;color:var(--muted);font-size:14.5px;text-align:center
 })();
 </script>
 
+
+<div class="lb" id="cashLb" role="dialog" aria-modal="true" aria-label="شاشات نظام الكاشير">
+  <div class="lb__bar"><span id="cashLbCap">شاشة البيع</span><button class="lb__btn" type="button" id="cashLbClose">إغلاق ✕</button></div>
+  <img id="cashLbImg" src="https://tabanaemad.github.io/Work/assets/cashier/sale.png" alt="شاشة البيع في نظام الكاشير">
+  <div class="lb__nav"><button class="lb__btn" type="button" id="cashLbPrev">السابق</button><button class="lb__btn" type="button" id="cashLbNext">التالي</button></div>
+</div>
+<script>
+(function(){
+  var card=document.querySelector('.scene-card--flat'); if(!card) return;
+  var main=card.querySelector('.g-main img');
+  var thumbs=[].slice.call(card.querySelectorAll('.g-thumb'));
+  var shots=thumbs.map(function(t){return {src:t.getAttribute('data-src'),cap:t.getAttribute('data-cap')};});
+  var idx=0;
+  var lb=document.getElementById('cashLb'), lbImg=document.getElementById('cashLbImg'), lbCap=document.getElementById('cashLbCap');
+  function pick(i){ idx=i; main.src=shots[i].src; main.alt=shots[i].cap;
+    thumbs.forEach(function(t,j){ t.classList.toggle('is-on', j===i); }); }
+  function show(i){ pick(i); lbImg.src=shots[i].src; lbImg.alt=shots[i].cap; lbCap.textContent=shots[i].cap;
+    lb.classList.add('on'); document.body.style.overflow='hidden'; }
+  function hide(){ lb.classList.remove('on'); document.body.style.overflow=''; }
+  function step(d){ show((idx+d+shots.length)%shots.length); }
+  thumbs.forEach(function(t,j){ t.addEventListener('click', function(e){ e.preventDefault(); pick(j); }); });
+  card.querySelector('.g-main').addEventListener('click', function(e){ e.preventDefault(); show(idx); });
+  var ob=card.querySelector('[data-gallery-open]');
+  if(ob) ob.addEventListener('click', function(e){ e.preventDefault(); show(idx); });
+  document.getElementById('cashLbClose').addEventListener('click', hide);
+  document.getElementById('cashLbPrev').addEventListener('click', function(){ step(-1); });
+  document.getElementById('cashLbNext').addEventListener('click', function(){ step(1); });
+  lb.addEventListener('click', function(e){ if(e.target===lb) hide(); });
+  document.addEventListener('keydown', function(e){
+    if(!lb.classList.contains('on')) return;
+    if(e.key==='Escape') hide();
+    if(e.key==='ArrowLeft') step(1);
+    if(e.key==='ArrowRight') step(-1);
+  });
+})();
+</script>
 </body>
 </html>
